@@ -137,51 +137,104 @@ Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, Sony
 			<div class="col-xs-12">
 				<h3>Send us a Message</h3>
 			</div>	
-			<form action="#" method="post" id="contactForm">
-				<div class="col-lg-6 col-md-6 col-sm-6">
-					<div class="control-group form-group">
-						<div class="controls">
-							<label>First Name:</label>
-							<input type="text" class="form-control" id="firstname" title="Please enter your First name." required>
-						</div>
-					</div>	
-				</div>
-				<div class="col-lg-6 col-md-6 col-sm-6">
-					<div class="control-group form-group">
-						<div class="controls">
-							<label>Last Name:</label>
-							<input type="text" class="form-control" id="lastname" title="Please enter your name." required>
-						</div>
-					</div>
-				</div>
-				<div class="col-lg-6 col-md-6 col-sm-6">	
-					<div class="control-group form-group">
-						<div class="controls">
-							<label>Phone Number:</label>
-							<input type="tel" class="form-control" id="phone" title="Please enter your phone number." required>
-						</div>
-					</div>
-				</div>
-				<div class="col-lg-6 col-md-6 col-sm-6">	
-					<div class="control-group form-group">
-						<div class="controls">
-							<label>Email Address:</label>
-							<input type="email" class="form-control" id="email" title="Please enter your email address." required>
-						</div>
-					</div>
-				</div>
-				<div class="col-lg-12 col-md-12 col-sm-12">	
-					<div class="control-group form-group">
-						<div class="controls">
-							<label>Message:</label>
-							<textarea rows="10" cols="100" class="form-control" id="message" title="Please enter your message" maxlength="999" style="resize:none"></textarea>
-						</div>
-					</div>
-				</div>	
-				<div class="col-lg-12 col-md-12 col-sm-12">
-					<button type="submit" class="btn btn-primary">Send Message</button>
-				</div>
-			</form>
+			<form id="contactForm" method="post">
+
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="control-group form-group">
+                        <div class="controls">
+                            <label>First Name:</label>
+                            <input type="text"
+                                class="form-control"
+                                id="firstname"
+                                name="firstname"
+                                title="Please enter your First name."
+                                minlength="2"
+                                maxlength="50"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="control-group form-group">
+                        <div class="controls">
+                            <label>Last Name:</label>
+                            <input type="text"
+                                class="form-control"
+                                id="lastname"
+                                name="lastname"
+                                title="Please enter your Last name."
+                                minlength="2"
+                                maxlength="50"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="control-group form-group">
+                        <div class="controls">
+                            <label>Phone Number:</label>
+                            <input type="tel"
+                                class="form-control"
+                                id="phone"
+                                name="phone"
+                                title="Please enter your phone number."
+                                minlength="7"
+                                maxlength="20"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="control-group form-group">
+                        <div class="controls">
+                            <label>Email Address:</label>
+                            <input type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                title="Please enter your email address."
+                                maxlength="254"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <div class="control-group form-group">
+                        <div class="controls">
+                            <label>Message:</label>
+                            <textarea rows="10"
+                                cols="100"
+                                class="form-control"
+                                id="message"
+                                name="message"
+                                title="Please enter your message"
+                                minlength="10"
+                                maxlength="999"
+                                required
+                                style="resize:none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <button type="submit"
+                        id="submitButton"
+                        class="btn btn-primary">
+                        Send Message
+                    </button>
+
+                    <p id="formStatus"
+                    role="status"
+                    aria-live="polite"
+                    style="margin-top:15px;">
+                    </p>
+                </div>
+
+            </form>
 		</div>
 	</div>	
 </section>	
@@ -258,5 +311,81 @@ myBgFader.start()
 <script src='js/aos.js'></script>
 <script src="js/index2.js"></script>
 <!-- /js files -->
+<!-- EmailJS SDK -->
+<script
+    type="text/javascript"
+    src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js">
+</script>
+
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+(() => {
+    const EMAILJS_PUBLIC_KEY = "u5GYpyCB2LtqcSfeb";
+    const EMAILJS_SERVICE_ID = "service_5dz1onu";
+    const EMAILJS_TEMPLATE_ID = "template_vmlztmg";
+
+    const form = document.getElementById("contactForm");
+    const submitButton = document.getElementById("submitButton");
+    const formStatus = document.getElementById("formStatus");
+
+    if (!form || !submitButton || !formStatus) {
+        console.error("Contact form elements not found.");
+        return;
+    }
+
+    emailjs.init({
+        publicKey: EMAILJS_PUBLIC_KEY
+    });
+
+    let isSubmitting = false;
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        isSubmitting = true;
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+        formStatus.textContent = "";
+
+        try {
+            await emailjs.sendForm(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
+                form
+            );
+
+            formStatus.textContent =
+                "Thank you! Your enquiry has been submitted successfully.";
+
+            formStatus.style.color = "green";
+
+            form.reset();
+
+        } catch (error) {
+            console.error("EmailJS submission failed:", error);
+
+            formStatus.textContent =
+                "Unable to send your enquiry. Please try again.";
+
+            formStatus.style.color = "red";
+
+        } finally {
+            isSubmitting = false;
+            submitButton.disabled = false;
+            submitButton.textContent = "Send Message";
+        }
+    });
+})();
+</script>
+
 </body>
 </html>	
